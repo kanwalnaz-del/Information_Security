@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AES Encryption Interactive Guide</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            color: #fff;
+            min-height: 100vh;
+        }
+        .container {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+        h1 {
+            text-align: center;
+            color: #fbbf24;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.6);
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        h2 {
+            color: #fcd34d;
+            border-bottom: 3px solid #fcd34d;
+            padding-bottom: 12px;
+            margin-top: 40px;
+            font-size: 1.8em;
+        }
+        h3 {
+            color: #7dd3fc;
+            margin-top: 30px;
+            font-size: 1.4em;
+        }
+        h4 {
+            color: #a5f3fc;
+            margin-top: 20px;
+        }
+        table {
+            border-collapse: collapse;
+            margin: 20px auto;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        th {
+            background: rgba(251, 191, 36, 0.3);
+            color: #fbbf24;
+            padding: 12px;
+            text-align: center;
+            font-weight: bold;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        td {
+            padding: 10px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-family: 'Courier New', monospace;
+        }
+        .matrix-table {
+            display: inline-block;
+            margin: 10px;
+        }
+        .matrix-table td {
+            width: 50px;
+            height: 50px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .hex {
+            color: #60a5fa;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+        }
+        .step-box {
+            background: rgba(255, 255, 255, 0.1);
+            border-left: 5px solid #60a5fa;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        .key-section {
+            background: rgba(34, 197, 94, 0.2);
+            border-left: 5px solid #22c55e;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        .arrow {
+            text-align: center;
+            font-size: 28px;
+            color: #fbbf24;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+        .note {
+            background: rgba(249, 115, 22, 0.3);
+            border-left: 5px solid #f97316;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+        .state-display {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .formula {
+            background: rgba(139, 92, 246, 0.3);
+            border: 2px solid #8b5cf6;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            font-size: 18px;
+            margin: 20px 0;
+        }
+        .operation-flow {
+            background: rgba(168, 85, 247, 0.2);
+            border: 2px dashed #a855f7;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+        .nav-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        .nav-buttons button {
+            padding: 12px 24px;
+            font-size: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        .nav-buttons button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .nav-buttons button.active {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        .section {
+            display: none;
+        }
+        .section.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 AES Encryption - Interactive Guide</h1>
+        <p style="text-align: center; color: #7dd3fc; font-size: 18px;">Advanced Encryption Standard - Complete Visual Tutorial</p>
+
+        <div class="nav-buttons">
+            <button onclick="showSection('setup')" class="active" id="btn-setup">Setup</button>
+            <button onclick="showSection('keyexp')" id="btn-keyexp">Key Expansion</button>
+            <button onclick="showSection('round0')" id="btn-round0">Initial Round</button>
+            <button onclick="showSection('round1')" id="btn-round1">Round 1</button>
+            <button onclick="showSection('sbox')" id="btn-sbox">S-Box</button>
+            <button onclick="showSection('aes192')" id="btn-aes192">AES-192</button>
+        </div>
+
+        <!-- SETUP SECTION -->
+        <div id="setup" class="section active">
+            <h2>📋 Initial Setup - AES-128</h2>
+            <div class="step-box">
+                <p><strong>Plaintext (128 bits / 16 bytes):</strong></p>
+                <p><span class="hex">32 43 F6 A8 88 5A 30 8D 31 31 98 A2 E0 37 07 34</span></p>
+                <p style="margin-top: 15px;"><strong>Key (128 bits / 16 bytes):</strong></p>
+                <p><span class="hex">2B 7E 15 16 28 AE D2 A6 AB F7 15 88 09 CF 4F 3C</span></p>
+            </div>
+
+            <div class="note">
+                📝 <strong>AES Overview:</strong>
+                <ul style="margin: 10px 0; padding-left: 20px;">
+                    <li>Block size: 128 bits (16 bytes)</li>
+                    <li>Key sizes: 128, 192, or 256 bits</li>
+                    <li>Rounds: 10 (for 128-bit), 12 (for 192-bit), 14 (for 256-bit)</li>
+                    <li>Each round has 4 transformations (except the last round)</li>
+                </ul>
+            </div>
+
+            <h3>🎯 AES State Matrix</h3>
+            <p>AES operates on a 4×4 matrix of bytes called the <strong>State</strong>. The plaintext is arranged in column-major order:</p>
+
+            <div class="state-display">
+                <div>
+                    <p style="text-align: center; margin-bottom: 10px;"><strong>Plaintext bytes:</strong></p>
+                    <table class="matrix-table">
+                        <tr><td>32</td><td>43</td><td>F6</td><td>A8</td></tr>
+                        <tr><td>88</td><td>5A</td><td>30</td><td>8D</td></tr>
+                        <tr><td>31</td><td>31</td><td>98</td><td>A2</td></tr>
+                        <tr><td>E0</td><td>37</td><td>07</td><td>34</td></tr>
+                    </table>
+                </div>
+                <div style="font-size: 24px; color: #fbbf24;">→</div>
+                <div>
+                    <p style="text-align: center; margin-bottom: 10px;"><strong>Initial State (Column-major):</strong></p>
+                    <table class="matrix-table">
+                        <tr><td style="background: rgba(96, 165, 250, 0.3);">32</td><td>43</td><td>F6</td><td>A8</td></tr>
+                        <tr><td style="background: rgba(96, 165, 250, 0.3);">88</td><td>5A</td><td>30</td><td>8D</td></tr>
+                        <tr><td style="background: rgba(96, 165, 250, 0.3);">31</td><td>31</td><td>98</td><td>A2</td></tr>
+                        <tr><td style="background: rgba(96, 165, 250, 0.3);">E0</td><td>37</td><td>07</td><td>34</td></tr>
+                    </table>
+                    <p style="text-align: center; margin-top: 5px; font-size: 12px; color: #7dd3fc;">Column 0 highlighted</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- KEY EXPANSION SECTION -->
+        <div id="keyexp" class="section">
+            <h2>🔑 Key Expansion (Round Keys Generation)</h2>
+            <p>The 128-bit key is expanded into 11 round keys (44 words, 4 bytes each).</p>
+
+            <h3>Round Constants (Rcon)</h3>
+            <table style="max-width: 600px;">
+                <tr>
+                    <th>Round</th>
+                    <th>Rcon[i]</th>
+                </tr>
+                <tr><td>1</td><td><span class="hex">[01, 00, 00, 00]</span></td></tr>
+                <tr><td>2</td><td><span class="hex">[02, 00, 00, 00]</span></td></tr>
+                <tr><td>3</td><td><span class="hex">[04, 00, 00, 00]</span></td></tr>
+                <tr><td>4</td><td><span class="hex">[08, 00, 00, 00]</span></td></tr>
+            </table>
+
+            <h3>Original Key as Words</h3>
+            <div class="key-section">
+                <p><strong>w[0] =</strong> <span class="hex">2B 7E 15 16</span></p>
+                <p><strong>w[1] =</strong> <span class="hex">28 AE D2 A6</span></p>
+                <p><strong>w[2] =</strong> <span class="hex">AB F7 15 88</span></p>
+                <p><strong>w[3] =</strong> <span class="hex">09 CF 4F 3C</span></p>
+            </div>
+
+            <h3>Generating w[4] (First word of Round Key 1)</h3>
+            <div class="operation-flow">
+                <p><strong>Step 1: RotWord(w[3])</strong> - Rotate bytes left by 1 position</p>
+                <p><span class="hex">09 CF 4F 3C</span> → <span class="hex">CF 4F 3C 09</span></p>
+                
+                <div class="arrow">⬇️</div>
+                
+                <p><strong>Step 2: SubWord()</strong> - Apply S-box to each byte</p>
+                <p><span class="hex">CF 4F 3C 09</span> → <span class="hex">8A 84 EB 01</span></p>
+                
+                <div class="arrow">⬇️</div>
+                
+                <p><strong>Step 3: XOR with Rcon[1]</strong></p>
+                <p><span class="hex">8A 84 EB 01</span> ⊕ <span class="hex">01 00 00 00</span> = <span class="hex">8B 84 EB 01</span></p>
+                
+                <div class="arrow">⬇️</div>
+                
+                <p><strong>Step 4: XOR with w[0]</strong></p>
+                <p><span class="hex">8B 84 EB 01</span> ⊕ <span class="hex">2B 7E 15 16</span> = <span class="hex">A0 FA FE 17</span></p>
+                
+                <p style="margin-top: 15px;"><strong>Result: w[4] =</strong> <span class="hex">A0 FA FE 17</span></p>
+            </div>
+
+            <h3>Generating w[5], w[6], w[7]</h3>
+            <div class="key-section">
+                <p><strong>w[5] = w[4] ⊕ w[1]</strong></p>
+                <p><span class="hex">A0 FA FE 17</span> ⊕ <span class="hex">28 AE D2 A6</span> = <span class="hex">88 54 2C B1</span></p>
+                
+                <p style="margin-top: 15px;"><strong>w[6] = w[5] ⊕ w[2]</strong></p>
+                <p><span class="hex">88 54 2C B1</span> ⊕ <span class="hex">AB F7 15 88</span> = <span class="hex">23 A3 39 39</span></p>
+                
+                <p style="margin-top: 15px;"><strong>w[7] = w[6] ⊕ w[3]</strong></p>
+                <p><span class="hex">23 A3 39 39</span> ⊕ <span class="hex">09 CF 4F 3C</span> = <span class="hex">2A 6C 76 05</span></p>
+            </div>
+
+            <h3>Round Keys</h3>
+            <div class="state-display">
+                <div>
+                    <p style="text-align: center; margin-bottom: 10px;"><strong>Round Key 0:</strong></p>
+                    <table class="matrix-table">
+                        <tr><td>2B</td><td>28</td><td>AB</td><td>09</td></tr>
+                        <tr><td>7E</td><td>AE</td><td>F7</td><td>CF</td></tr>
+                        <tr><td>15</td><td>D2</td><td>15</td><td>4F</td></tr>
+                        <tr><td>16</td><td>A6</td><td>88</td><td>3C</td></tr>
+                    </table>
+                </div>
+                <div>
+                    <p style="text-align: center; margin-bottom: 10px;"><strong>Round Key 1:</strong></p>
+                    <table class="matrix-table">
+                        <tr><td>A0</td><td>88</td><td>23</td><td>2A</td></tr>
+                        <tr><td>FA</td><td>54</td><td>A3</td><td>6C</td></tr>
+                        <tr><td>FE</td><td>2C</td><td>39</td><td>76</td></tr>
+                        <tr><td>17</td><td>B1</td><td>39</td><td>05</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- INITIAL ROUND SECTION -->
+        <div id="round0" class="section">
+            <h2>⚙️ Initial Round (Round 0) - AddRoundKey</h2>
+            <p>Before Round 1, we XOR the state with Round Key 0. This is the only operation in the initial round.</p>
+
+            <div class="formula">
+                State = State ⊕ RoundKey[0]
+            </div>
+
+            <div class="state-display">
+                <div>
+                    <p style="text-align: center; margin-bottom: 10px;"><strong>Initial State:</strong></p>
+                    <table class="matrix-table">
+                        <tr><td>32</td><td>43</td><td>F6</td><td>A8</td></tr>
+                        <tr><td>88</td><td>5A</td><td>30</td><td>8D</td></tr>
+                        <tr><td>31</td><td>31</td><td>98</td><td>A2</td></tr>
+                        <tr><td>E0</td><td>37</td><td>07</td><td>34</td></tr>
+                    </table>
+                </div>
+                <div style="font-size: 24px;">⊕</div>
+                <div>
+                    <p style="text-align: center; margin-bottom: 10px;"><strong>Round Key 0:</strong></p>
+                    <table class="matrix-table">
+                        <tr><td>2B</td><td>28</td><td>AB</td><td>09</td></tr>
+                        <tr><td>7E</td><td>AE</td><td>F7</td><td>CF</td></tr>
+                        <tr><td>15</td><td>D2</td><td>15</td><td>4F</td></tr>
+                        <tr><td>16</td><td>A6</td><td>88</td><td>3C</td></tr>
+                    </table>
+                </div>
+                <div style="font-size: 24px;">=</div>
+                <div>
+                    <p style="text-align: center; margin-bottom: 10px;"><strong>State after AddRoundKey:</strong></p>
+                    <table class="matrix-table">
+                        <tr><td style="background: rgba(34, 197, 94, 0.3);">19</td><td>6B</td><td>5D</td><td>A1</td></tr>
+                        <tr><td style="background: rgba(34, 197, 94, 0.3);">F6</td><td>F4</td><td>C7</td><td>42</td></tr>
+                        <tr><td style="background: rgba(34, 197, 94, 0.3);">24</td><td>E3</td><td>8D</td><td>ED</td></tr>
+                        <tr><td style="background: rgba(34, 197, 94, 0.3);">F6</td><td>91</td><td>8F</td><td>08</td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="step-box">
+                <p><strong>XOR Calculation Details (Column 0):</strong></p>
+                <ul style="padding-left: 25px; margin: 10px 0;">
+                    <li><strong>32 ⊕ 2B = 19</strong><br>Binary: 0011 0010 ⊕ 0010 1011 = 0001 1001</li>
+                    <li><strong>88 ⊕ 7E = F6</strong><br>Binary: 1000 1000 ⊕ 0111 1110 = 1111 0110</li>
+                    <li><strong>31 ⊕ 15 = 24</strong><br>Binary: 0011 0001 ⊕ 0001 0101 = 0010 0100</li>
+                    <li><strong>E0 ⊕ 16 = F6</strong><br>Binary: 1110 0000 ⊕ 0001 0110 = 1111 0110</li>
+                </ul>
+            </div>
+
+            <div class="note">
+                📝 <strong>Key Points:</strong>
+                <ul style="margin: 10px 0; padding-left: 20px;">
+                    <li>The initial round only performs AddRoundKey operation</li>
+                    <li>XOR operation is bitwise: each bit position is XORed independently</li>
+                    <li>XOR is reversible: A ⊕ B ⊕ B = A (used for decryption)</li>
+                    <li>This operation provides initial confusion to the plaintext</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ROUND 1 SECTION -->
+        <div id="round1" class="section">
+            <h2>🔄 Round 1 - Four Transformations</h2>
+            <p>Each main round (1-9 for AES-128) consists of four transformations applied in sequence.</p>
+
+            <h3>Step 1: SubBytes (Substitution)</h3>
+            <p>Each byte in the state is replaced using the AES S-box lookup table.</p>
+
+            <div class="note">
+                📝 <strong>How to use S-box:</strong> For byte 0x19, split into nibbles: 1 (row) and 9 (column). S-box[1][9] = D4
+            </div>
+
+            <div class="step-box">
+                <p><strong>Example: Substituting byte 0x19</strong></p>
+                <p>• High nibble = 1 → Row 1</p>
+                <p>• Low nibble = 9 → Column 9</p>
+                <p>• S-box[1][9] = <span class="hex">D4</span></p>
+                <p style="margin-top: 10px;">Similarly:</p>
+                <p>• 0xF6 → S-box[F][6] = <span class="hex">42</span></p>
+            </div>
+
+            <div class="state-display">
+                <div>
+                    <p style="text-align: center; margin-bottom: 10px;"><strong>Before SubBytes:</strong></p>
+                    <table class="matrix-table">
+                        <tr><td>19</td><td>6B</td><td>5D</td><td>A1</td></tr>
+                        <tr><td>F6</td><td>F4</td><td>C7</td><td>42</td></tr>
+                        <tr><td>24</td><td>E3</td><td>8D</td><td>ED</td></tr>
+                        <tr><td>F6</td><td>91</td><td>8F</td><td>08</td></tr>
+                    </table>
+                </div>
+                <div class="arrow">→</div>
+                <div>
+                    <p style="text-align: center; margin-bottom: 10px;"><strong>After SubBytes:</strong></p>
+                    <table class="matrix-table">
+                        <tr><td style="background: rgba(251, 191, 36, 0.3);">D4</td><td>E0</td><td>B8</td><td>1E</td></tr>
+                        <tr><td style="background: rgba(251, 191, 36, 0.3);">27</td><td>BF</td><td>B4</td><td>41</td></tr>
+                        <tr><td style="background: rgba(251, 191, 36, 0.3);">11</td><td>98</td><td>5D</td><td>52</td></tr>
+                        <tr><td style="background: rgba(251, 191, 36, 0.3);">AE</td><td>F1</td><td>E5</td><td>30</td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <h3>Step 2: ShiftRows</h3>
+            <p>Each row of the state is shifted left cyclically by a specific number of bytes.</p>
+
+            <div class="note">
+                <strong>Shift amounts:</strong>
+                <ul style="margin: 10px 0; padding-left: 20px;">
+                    <li>Row 0: No shift (stays the same)</li>
+                    <li>Row 1: Shift left by 1 byte</li>
+                    <li>Row 2: Shift left by 2 bytes</li>
+                    <li>Row 3: Shift left by 3 bytes (= shift right by 1)</li>
+                </ul>
+            </div>
+
+            <div class="state-display">
+                <div>
+                    <p style="text-align: center; margin-bottom: 10px;"><strong>Before ShiftRows:</strong></p>
+                    <table class="matrix-table">
+                        <tr><td>D4</td><td>E0</td><td>B8</td><td>1E</td></tr>
+                        <tr><td style="background: rgba(96, 165, 250, 0.3);">27</td><td>BF</td><td>B4</td><td>41</td></tr>
+                        <tr><td>11</td><td style="background: rgba(139, 92, 246, 0.3);">98</td><td>5D</td><td>52</td></tr>
+                        <tr><td>AE</td><td>F1</td><td style="background: rgba(34, 197, 94, 0.3);">E5</td><td>30</td></tr>
+                    </table>
+                </div>
+                <div class="arrow">→</div>
+                <div>
+                    <p style="text-align: center; margin-bottom: 10px;"><strong>After ShiftRows:</strong></p>
+                    <table class="matrix-table">
+                        <tr><td>D4</td><td>E0</td><td>B8</td><td>1E</td></tr>
+                        <tr><td>BF</td><td>B4</td><td>41</td><td style="background: rgba(96, 165, 250, 0.3);">27</td></tr>
+                        <tr><td>5D</td><td>52</td><td style="background: rgba(139, 92, 246, 0.3);">11</td><td>98</td></tr>
+                        <tr><td>30</td><td style="background: rgba(34, 197, 94, 0.3);">AE</td><td>F1</td><td>E5</td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <h3>Step 3: MixColumns</h3>
+            <p>Each column is multiplied with a fixed matrix in Galois Field GF(2⁸).</p>
+
+            <div class="formula">
+                [s'₀, s'₁, s'₂, s'₃]ᵀ = MixColumns([s₀, s₁, s₂, s₃]ᵀ)
+            </div>
+
+            <h4>MixColumns Matrix:</h4>
+            <div style="display: flex; justify-content: center; align-items: center; margin: 20px;">
+                <table class="matrix-table" style="margin: 0;">
+                    <tr><td>02</td><td>03</td><td>01</td><td>01</td></tr>
+                    <tr><td>01</td><td>02</td><td>03</td><td>01</td></tr>
+                    <tr><td>01</td><td>01</td><td>02</td><td>03</td></tr>
+                    <tr><td>03</td><td>01</td><td>01</td><td>02</td></tr>
+                </table>
+                <span style="font-size: 24px; margin: 0 20px;">×</span>
+                <table class="matrix-table" style="margin: 0;">
+                    <tr><td>s₀</td></tr>
+                    <tr><td>s₁</td></tr>
+                    <tr><td>s₂</td></tr>
+                    <tr><td>s₃</td></tr>
+                </table>
+                <span style="font-size: 24px; margin: 0 20px;">=</span>
+                <table class="matrix-table" style="margin: 0;">
+                    <tr><td>s'₀</td></tr>
+                    <tr><td>s'₁</td></tr>
+                    <tr><td>s'₂</td></tr>
+                    <tr><td>s'₃</td></tr>
+                </table>
+            </div>
+
+            <h4>🔬 GF(2⁸) Multiplication Explained</h4>
+            <div class="note">
+                <strong>Irreducible Polynomial:</strong> m(x) = x⁸ + x⁴ + x³ + x + 1 = 0x11B
+                <br><br>
+                <strong>Multiplication by 02 (×2):</strong>
+                <ol style="margin: 10px 0; padding-left: 25px;">
+                    <li>Left shift the byte by 1 bit</li>
+                    <li>If bit 8 is set (result > 0xFF), XOR with 0x1B</li>
+                </ol>
+                
+                <strong>Why 0x1B?</strong> Because x⁸ mod m(x) = x⁴ + x³ + x + 1 = 0x1B
+                <br><br>
+                
+                <strong>Multiplication by 03 (×3):</strong> Since 3 = 2 ⊕ 1, we have:<br>
+                03 • x = (02 • x) ⊕ x
+            </div>
+
+            <div class="step-box">
+                <p><strong>Example: Mixing Column 0 [D4, BF, 5D, 30]</strong></p>
+                <br>
+                <p><strong>Calculating s'₀ = (02•D4) ⊕ (03•BF) ⊕ (01•5D) ⊕ (01•30)</strong></p>
+                <p>• 02•D4: D4 = 11010100, shift left = 110101000 (0x1A8)</p>
+                <p>  Since 0x1A8 > 0xFF, XOR with 0x1B: 0x1A8 ⊕ 0x1B = 0xB3</p>
+                <p>• 03•BF: First calc 02•BF = 0x65 (after reduction)</p>
+                <p>  Then 03•BF = 0x65 ⊕ 0xBF = 0xDA</p>
+                <p>• 01•5D = 0x5D</p>
+                <p>• 01•30 = 0x30</p>
+                <p>• <strong>Result: 0xB3 ⊕ 0xDA ⊕ 0x5D ⊕ 0x30 = <span class="hex">04</span></strong></p>
+                <br>
+                
+                <p><strong>Calculating s'₁ = (01•D4) ⊕ (02•BF) ⊕ (03•5D) ⊕ (01•30)</strong></p>
+                <p>• 01•D4 = 0xD4</p>
+                <p>• 02•BF = 0x65 (calculated above)</p>
+                <p>• 03•5D: 02•5D = 0xBA, so 03•5D = 0xBA ⊕ 0x5D = 0xE7</p>
+                <p>• 01•30 = 0x30</p>
+                <p>• <strong>Result: 0xD4 ⊕ 0x65 ⊕ 0xE7 ⊕ 0x30 = <span class="hex">66</span></strong></p>
+                <br>
+                
+                <p><strong>Calculating s'₂ = (01•D4) ⊕ (01•BF) ⊕ (02•5D) ⊕ (03•30)</strong></p>
+                <p>• <strong>Result: 0xD4 ⊕ 0xBF ⊕ 0xBA ⊕ 0x50 = <span class="hex">81</span></strong></p>
+                <br>
+                
+                <p><strong>Calculating s'₃ = (03•D4) ⊕ (01•BF) ⊕ (01•5D) ⊕ (02•30)</strong></p>
+                <p>• 03•D4 = 0xB3 ⊕ 0xD4 = 0x67</p>
+                <p>• <strong>Result: 0x67 ⊕ 0xBF ⊕ 0x5D ⊕ 0x60 = <span class="hex">E5</span></strong></p>
+            </div>
+
+            <div class="state-display">
+                <div>
+                    <p style="text-align: center; margin-bottom: 10px;"><strong>Before MixColumns:</strong></p>
+                    <table class="matrix-table">
+                        <tr><td>D4</td><td>E0</td><td>B8</td><td>1E</td></tr>
+                        <tr><td>BF</td><td>B4</td><td>41</td><td>27</td></tr>
+                        <tr><td>5D</td><td>52</td><td>11</td><td>98</td></tr>
+                        <tr><td>30</td><td>AE</td><td>F1</td><td>E5</td></tr>
+                    </table>
+                </div>
+                <div class="arrow">→</div>
+                <div>
+                    <p style="text-align: center; margin-bottom: 10px;"><strong>After MixColumns:</strong></p>
+                    <table class="matrix-table">
+                        <tr><td style="background: rgba(139, 92, 246, 0.3);">04</td><td>E0</td><td>48</td><td>28</td></tr>
+                        <tr><td style="background: rgba(139, 92, 246, 0.3);">66</td><td>CB</td><td>F8</td><td>06</td></tr>
+                        <tr><td style="background: rgba(139, 92, 246, 0.3);">81</td><td>19</td><td>D3</td><td>26</td></tr>
+                        <tr><td style="background: rgba(139, 92, 246, 0.3);">E5</td><td>9A</td><td>7A</td><td>4C</td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <h3>Step 4: AddRoundKey</h3>
+            <p>XOR the state with Round Key 1:</p>
+
+            <div class="state-display">
+                <div>
+                    <p style="text-align: center; margin-bottom: 10px;"><strong>After MixColumns:</strong></p>
+                    <table class="matrix-table">
+                        <tr><td>04</td><td>E0</td><td>48</td><td>28</td></tr>
+                        <tr><td>66</td><td>CB</td><td>F8</td><td>06</td></tr>
+                        <tr><td>81</td><td>19</td><td>D3</td><td>26</td></tr>
+                        <tr><td>E5</td><td>9A</td><td>7A</td><td>4C</td></tr>
+                    </table>
+                </div>
+                <div style="font-size: 24px;">⊕</div>
+                <div>
+                    <p style="text-align: center; margin-bottom: 10px;"><strong>Round Key 1:</strong></p>
+                    <table class="matrix-table">
+                        <tr><td>A0</td><td>88</td><td>23</td><td>2A</td></tr>
+                        <tr><td>FA</td><td>54</td><td>A3</td><td>6C</td></tr>
+                        <tr><td>FE</td><td>2C</td><td>39</td><td>76</td></tr>
+                        <tr><td>17</td><td>B1</td><td>39</td><td>05</td></tr>
+                    </table>
+                </div>
+                <div style="font-size: 24px;">=</div>
+                <div>
+                    <p style="text-align: center; margin-bottom: 10px;"><strong>State after Round 1:</strong></p>
+                    <table class="matrix-table">
+                        <tr><td style="background: rgba(34, 197, 94, 0.3);">A4</td><td>68</td><td>6B</td><td>02</td></tr>
+                        <tr><td style="background: rgba(34, 197, 94, 0.3);">9C</td><td>9F</td><td>5B</td><td>6A</td></tr>
+                        <tr><td style="background: rgba(34, 197, 94, 0.3);">7F</td><td>35</td><td>EA</td><td>50</td></tr>
+                        <tr><td style="background: rgba(34, 197, 94, 0.3);">F2</td><td>2B</td><td>43</td><td>49</td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="note">
+                ✅ <strong>Round 1 Complete!</strong> 
+                <ul style="margin: 10px 0; padding-left: 20px;">
+                    <li>This state continues through Rounds 2-9 with same transformations</li>
+                    <li>Round 10 (final round) omits MixColumns step</li>
+                    <li>After 10 rounds, the final state is the ciphertext</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- S-BOX SECTION -->
+        <div id="sbox" class="section">
+            <h2>📊 Complete AES S-Box</h2>
+            <p>The S-box is a 16×16 lookup table. For byte 0xXY, use X as row and Y as column.</p>
+
+            <table style="font-size: 10px; margin: 20px auto; max-width: 100%;">
+                <tr>
+                    <th style="background: rgba(251, 191, 36, 0.5);">↓\→</th>
+                    <th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th>
+                </tr>
+                <tr>
+                    <th style="background: rgba(251, 191, 36, 0.5);">0</th>
+                    <td>63</td><td>7C</td><td>77</td><td>7B</td><td>F2</td><td>6B</td><td>6F</td><td>C5</td><td>30</td><td>01</td><td>67</td><td>2B</td><td>FE</td><td>D7</td><td>AB</td><td>76</td>
+                </tr>
+                <tr>
+                    <th style="background: rgba(251, 191, 36, 0.5);">1</th>
+                    <td>CA</td><td>82</td><td>C9</td><td>7D</td><td>FA</td><td>59</td><td>47</td><td>F0</td><td>AD</td><td>D4</td><td>A2</td><td>AF</td><td>9C</td><td>A4</td><td>72</td><td>C0</td>
+                </tr>
+                <tr>
+                    <th style="background: rgba(251, 191, 36, 0.5);">2</th>
+                    <td>B7</td><td>FD</td><td>93</td><td>26</td><td>36</td><td>3F</td><td>F7</td><td>CC</td><td>34</td><td>A5</td><td>E5</td><td>F1</td><td>71</td><td>D8</td><td>31</td><td>15</td>
+                </tr>
+                <tr>
+                    <th style="background: rgba(251, 191, 36, 0.5);">3</th>
+                    <td>04</td><td>C7</td><td>23</td><td>C3</td><td>18</td><td>96</td><td>05</td><td>9A</td><td>07</td><td>12</td><td>80</td><td>E2</td><td>EB</td><td>27</td><td>B2</td><td>75</td>
+                </tr>
+                <tr>
+                    <th style="background: rgba(251, 191, 36, 0.5);">4</th>
+                    <td>09</td><td>83</td><td>2C</td><td>1A</td><td>1B</td><td>6E</td><td>5A</td><td>A0</td><td>52</td><td>3B</td><td>D6</td><td>B3</td><td>29</td><td>E3</td><td>2F</td><td>84</td>
+                </tr>
+                <tr>
+                    <th style="background: rgba(251, 191, 36, 0.5);">5</th>
+                    <td>53</td><td>D1</td><td>00</td><td>ED</td><td>20</td><td>FC</td><td>B1</td><td>5B</td><td>6A</td><td>CB</td><td>BE</td><td>39</td><td>4A</td><td>4C</td><td>58</td><td>CF</td>
+                </tr>
+                <tr>
+                    <th style="background: rgba(251, 191, 36, 0.5);">6</th>
+                    <td>D0</td><td>EF</td><td>AA</td><td>FB</td><td>43</td><td>4D</td><td>33</td><td>85</td><td>45</td><td>F9</td><td>02</td><td>7F</td><td>50</td><td>3C</td><td>9F</td><td>A8</td>
+                </tr>
+                <tr>
+                    <th style="background: rgba(251, 191, 36, 0.5);">7</th>
+                    <td>51</td><td>A3</td><td>40</td><td>8F</td><td>92</td><td>9D</td><td>38</td><td>F5</td><td>BC</td><td>B6</td><td>DA</td><td>21</td><td>10</td><td>FF</td><td>F3</td><td>D2</td>
+                </tr>
+                <tr>
+                    <th style="background: rgba(251, 191, 36, 0.5);">8</th>
+                    <td>CD</td><td>0C</td><td>13</td><td>EC</td><td>5F</td><td>97</td><td>44</td><td>17</td><td>C4</td><td>A7</td><td>7E</td><td>3D</td><td>64</td><td>5D</td><td>19</td><td>73</td>
+                </tr>
+                <tr>
+                    <th style="background: rgba(251, 191, 36, 0.5);">9</th>
+                    <td>60</td><td>81</td><td>4F</td><td>DC</td><td>22</td><td>2A</td><td>90</td><td>88</td><td>46</td><td>EE</td><td>B8</td><td>14</td><td>DE</td><td>5E</td><td>0B</td><td>DB</td>
+                </tr>
+                <tr>
+                    <th style="background: rgba(251, 191, 36, 0.5);">A</th>
+                    <td>E0</td><td>32</td><td>3A</td><td>0A</td><td>49</td><td>06</td><td>24</td><td>5C</td><td>C2</td><td>D3</td><td>AC</td><td>62</td><td>91</td><td>95</td><td>E4</td><td>79</td>
+                </tr>
+                <tr>
+                    <th style="background: rgba(251, 191, 36, 0.5);">B</th>
+                    <td>E7</td><td>C8</td><td>37</td><td>6D</td><td>8D</td><td>D5</td><td>4E</td><td>A9</td><td>6C</td><td>56</td><td>F4</td><td>EA</td><td>65</td><td>7A</td><td>AE</td><td>08</td>
+                </tr>
+                <tr>
+                    <th style="background: rgba(251, 191, 36, 0.5);">C</th>
+                    <td>BA</td><td>78</td><td>25</td><td>2E</td><td>1C</td><td>A6</td><td>B4</td><td>C6</td><td>E8</td><td>DD</td><td>74</td><td>1F</td><td>4B</td><td>BD</td><td>8B</td><td>8A</td>
+                </tr>
+                <tr>
+                    <th style="background: rgba(251, 191, 36, 0.5);">D</th>
+                    <td>70</td><td>3E</td><td>B5</td><td>66</td><td>48</td><td>03</td><td>F6</td><td>0E</td><td>61</td><td>35</td><td>57</td><td>B9</td><td>86</td><td>C1</td><td>1D</td><td>9E</td>
+                </tr>
+                <tr>
+                    <th style="background: rgba(251, 191, 36, 0.5);">E</th>
+                    <td>E1</td><td>F8</td><td>98</td><td>11</td><td>69</td><td>D9</td><td>8E</td><td>94</td><td>9B</td><td>1E</td><td>87</td><td>E9</td><td>CE</td><td>55</td><td>28</td><td>DF</td>
+                </tr>
+                <tr>
+                    <th style="background: rgba(251, 191, 36, 0.5);">F</th>
+                    <td>8C</td><td>A1</td><td>89</td><td>0D</td><td>BF</td><td>E6</td><td>42</td><td>68</td><td>41</td><td>99</td><td>2D</td><td>0F</td><td>B0</td><td>54</td><td>BB</td><td>16</td>
+                </tr>
+            </table>
+
+            <div class="note">
+                📌 <strong>S-Box Properties:</strong>
+                <ul style="margin: 10px 0; padding-left: 20px;">
+                    <li><strong>Non-linearity:</strong> Provides confusion in the cipher</li>
+                    <li><strong>Construction:</strong> Based on multiplicative inverse in GF(2⁸) + affine transformation</li>
+                    <li><strong>Bijective:</strong> Each input maps to unique output (reversible)</li>
+                    <li><strong>Security:</strong> Resistant to differential and linear cryptanalysis</li>
+                </ul>
+            </div>
+
+            <div class="step-box">
+                <p><strong>Example Lookups:</strong></p>
+                <p>• 0x19 → Row 1, Column 9 → S-box[1][9] = <span class="hex">D4</span></p>
+                <p>• 0xF6 → Row F, Column 6 → S-box[F][6] = <span class="hex">42</span></p>
+                <p>• 0x00 → Row 0, Column 0 → S-box[0][0] = <span class="hex">63</span></p>
+                <p>• 0xFF → Row F, Column F → S-box[F][F] = <span class="hex">16</span></p>
+            </div>
+        </div>
+
+        <!-- AES-192 SECTION -->
+        <div id="aes192" class="section">
+            <h2>🔏 AES-192 Example</h2>
+            <p>AES-192 uses a 192-bit (24-byte) key and requires 12 rounds instead of 10.</p>
+
+            <div class="step-box">
+                <p><strong>Plaintext (128 bits / 16 bytes):</strong></p>
+                <p><span class="hex">00 11 22 33 44 55 66 77 88 99 AA BB CC DD EE FF</span></p>
+                <p style="margin-top: 15px;"><strong>Key (192 bits / 24 bytes):</strong></p>
+                <p><span class="hex">00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F 10 11 12 13 14 15 16 17</span></p>
+            </div>
+
+            <div class="note">
+                📋 <strong>AES-192 Specifications:</strong>
+                <ul style="margin: 10px 0; padding-left: 20px;">
+                    <li>Key size: 192 bits (24 bytes / 6 words)</li>
+                    <li>Number of rounds: 12</li>
+                    <li>Round keys needed: 13 (Round 0 through Round 12)</li>
+                    <li>Total key schedule words: 52 (13 rounds × 4 words per round)</li>
+                </ul>
+            </div>
+
+            <h3>Key as Words</h3>
+            <div class="key-section">
+                <p><strong>w[0] =</strong> <span class="hex">00 01 02 03</span></p>
+                <p><strong>w[1] =</strong> <span class="hex">04 05 06 07</span></p>
+                <p><strong>w[2] =</strong> <span class="hex">08 09 0A 0B</span></p>
+                <p><strong>w[3] =</strong> <span class="hex">0C 0D 0E 0F</span></p>
+                <p><strong>w[4] =</strong> <span class="hex">10 11 12 13</span></p>
+                <p><strong>w[5] =</strong> <span class="hex">14 15 16 17</span></p>
+            </div>
+
+            <h3>Key Expansion for Round Key 1</h3>
+            
+            <h4>Generating w[6]</h4>
+            <div class="operation-flow">
+                <p><strong>Step 1: RotWord(w[5])</strong></p>
+                <p><span class="hex">14 15 16 17</span> → <span class="hex">15 16 17 14</span></p>
+                
+                <div class="arrow">⬇️</div>
+                
+                <p><strong>Step 2: SubWord()</strong></p>
+                <p><span class="hex">15 16 17 14</span> → <span class="hex">59 47 F0 AD</span></p>
+                <p style="font-size: 12px; margin-top: 5px;">S-box[1][5]=59, S-box[1][6]=47, S-box[1][7]=F0, S-box[1][4]=AD</p>
+                
+                <div class="arrow">⬇️</div>
+                
+                <p><strong>Step 3: XOR with Rcon[1]</strong></p>
+                <p><span class="hex">59 47 F0 AD</span> ⊕ <span class="hex">01 00 00 00</span> = <span class="hex">58 47 F0 AD</span></p>
+                
+                <div class="arrow">⬇️</div>
+                
+                <p><strong>Step 4: XOR with w[0]</strong></p>
+                <p><span class="hex">58 47 F0 AD</span> ⊕ <span class="hex">00 01 02 03</span> = <span class="hex">58 46 F2 AE</span></p>
+                
+                <p style="margin-top: 15px;"><strong>Result: w[6] =</strong> <span class="hex">58 46 F2 AE</span></p>
+            </div>
+
+            <h4>Generating w[7], w[8], w[9], w[10], w[11]</h4>
+            <div class="key-section">
+                <p><strong>w[7] = w[6] ⊕ w[1]</strong></p>
+                <p><span class="hex">58 46 F2 AE</span> ⊕ <span class="hex">04 05 06 07</span> = <span class="hex">5C 43 F4 A9</span></p>
+                
+                <p style="margin-top: 15px;"><strong>w[8] = w[7] ⊕ w[2]</strong></p>
+                <p><span class="hex">5C 43 F4 A9</span> ⊕ <span class="hex">08 09 0A 0B</span> = <span class="hex">54 4A FE A2</span></p>
+                
+                <p style="margin-top: 15px;"><strong>w[9] = w[8] ⊕ w[3]</strong></p>
+                <p><span class="hex">54 4A FE A2</span> ⊕ <span class="hex">0C 0D 0E 0F</span> = <span class="hex">58 47 F0 AD</span></p>
+                
+                <p style="margin-top: 15px;"><strong>w[10] = w[9] ⊕ w[4]</strong></p>
+                <p><span class="hex">58 47 F0 AD</span> ⊕ <span class="hex">10 11 12 13</span> = <span class="hex">48 56 E2 BE</span></p>
+                
+                <p style="margin-top: 15px;"><strong>w[11] = w[10] ⊕ w[5]</strong></p>
+                <p><span class="hex">48 56 E2 BE</span> ⊕ <span class="hex">14 15 16 17</span> = <span class="hex">5C 43 F4 A9</span></p>
+            </div>
+
+            <h4>Round Key 1 (from w[6] to w[9])</h4>
+            <div class="state-display">
+                <div>
+                    <p style="text-align: center; margin-bottom: 10px;"><strong>Round Key 1:</strong></p>
+                    <table class="matrix-table">
+                        <tr><td>58</td><td>5C</td><td>54</td><td>58</td></tr>
+                        <tr><td>46</td><td>43</td><td>4A</td><td>47</td></tr>
+                        <tr><td>F2</td><td>F4</td><td>FE</td><td>F0</td></tr>
+                        <tr><td>AE</td><td>A9</td><td>A2</td><td>AD</td></tr>
+                    </table>
+                    <p style="text-align: center; margin-top: 5px; font-size: 12px; color: #7dd3fc;">Arranged in column-major order</p>
+                </div>
+            </div>
+
+            <div class="note">
+                📝 <strong>Note:</strong> For AES-192, the key expansion pattern differs from AES-128:
+                <ul style="margin: 10px 0; padding-left: 20px;">
+                    <li>RotWord + SubWord + Rcon is applied every 6 words (not 4)</li>
+                    <li>Words w[6], w[12], w[18], etc. use the full transformation</li>
+                    <li>Other words are simple XOR operations with previous words</li>
+                </ul>
+            </div>
+
+            <h3>State Setup</h3>
+            <div class="state-display">
+                <div>
+                    <p style="text-align: center; margin-bottom: 10px;"><strong>Plaintext State:</strong></p>
+                    <table class="matrix-table">
+                        <tr><td>00</td><td>44</td><td>88</td><td>CC</td></tr>
+                        <tr><td>11</td><td>55</td><td>99</td><td>DD</td></tr>
+                        <tr><td>22</td><td>66</td><td>AA</td><td>EE</td></tr>
+                        <tr><td>33</td><td>77</td><td>BB</td><td>FF</td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <h3>Round Key 0 (from w[0] to w[3])</h3>
+            <div class="state-display">
+                <div>
+                    <p style="text-align: center; margin-bottom: 10px;"><strong>Round Key 0:</strong></p>
+                    <table class="matrix-table">
+                        <tr><td>00</td><td>04</td><td>08</td><td>0C</td></tr>
+                        <tr><td>01</td><td>05</td><td>09</td><td>0D</td></tr>
+                        <tr><td>02</td><td>06</td><td>0A</td><td>0E</td></tr>
+                        <tr><td>03</td><td>07</td><td>0B</td><td>0F</td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <h3>Initial Round: AddRoundKey</h3>
+            <div class="state-display">
+                <div>
+                    <p style="text-align: center; margin-bottom: 10px;"><strong>Plaintext:</strong></p>
+                    <table class="matrix-table">
+                        <tr><td>00</td><td>44</td><td>88</td><td>CC</td></tr>
+                        <tr><td>11</td><td>55</td><td>99</td><td>DD</td></tr>
+                        <tr><td>22</td><td>66</td><td>AA</td><td>EE</td></tr>
+                        <tr><td>33</td><td>77</td><td>BB</td><td>FF</td></tr>
+                    </table>
+                </div>
+                <div style="font-size: 24px;">⊕</div>
+                <div>
+                    <p style="text-align: center; margin-bottom: 10px;"><strong>Round Key 0:</strong></p>
+                    <table class="matrix-table">
+                        <tr><td>00</td><td>04</td><td>08</td><td>0C</td></tr>
+                        <tr><td>01</td><td>05</td><td>09</td><td>0D</td></tr>
+                        <tr><td>02</td><td>06</td><td>0A</td><td>0E</td></tr>
+                        <tr><td>03</td><td>07</td><td>0B</td><td>0F</td></tr>
+                    </table>
+                </div>
+                <div style="font-size: 24px;">=</div>
+                <div>
+                    <p style="text-align: center; margin-bottom: 10px;"><strong>After AddRoundKey:</strong></p>
+                    <table class="matrix-table">
+                        <tr><td style="background: rgba(34, 197, 94, 0.3);">00</td><td>40</td><td>80</td><td>C0</td></tr>
+                        <tr><td style="background: rgba(34, 197, 94, 0.3);">10</td><td>50</td><td>90</td><td>D0</td></tr>
+                        <tr><td style="background: rgba(34, 197, 94, 0.3);">20</td><td>60</td><td>A0</td><td>E0</td></tr>
+                        <tr><td style="background: rgba(34, 197, 94, 0.3);">30</td><td>70</td><td>B0</td><td>F0</td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="step-box">
+                <p><strong>XOR Calculations:</strong></p>
+                <ul style="padding-left: 25px; margin: 10px 0;">
+                    <li>Column 0: 00⊕00=00, 11⊕01=10, 22⊕02=20, 33⊕03=30</li>
+                    <li>Column 1: 44⊕04=40, 55⊕05=50, 66⊕06=60, 77⊕07=70</li>
+                    <li>Column 2: 88⊕08=80, 99⊕09=90, AA⊕0A=A0, BB⊕0B=B0</li>
+                    <li>Column 3: CC⊕0C=C0, DD⊕0D=D0, EE⊕0E=E0, FF⊕0F=F0</li>
+                </ul>
+            </div>
+
+            <div class="note">
+                ✅ <strong>AES-192 Initial Round Complete!</strong>
+                <br><br>
+                This state now proceeds through 12 rounds (compared to 10 for AES-128):
+                <ul style="margin: 10px 0; padding-left: 20px;">
+                    <li>Rounds 1-11: SubBytes, ShiftRows, MixColumns, AddRoundKey</li>
+                    <li>Round 12 (final): SubBytes, ShiftRows, AddRoundKey (no MixColumns)</li>
+                </ul>
+            </div>
+
+            <h3>Comparison Table</h3>
+            <table style="max-width: 700px; margin: 20px auto;">
+                <tr>
+                    <th>Feature</th>
+                    <th>AES-128</th>
+                    <th>AES-192</th>
+                    <th>AES-256</th>
+                </tr>
+                <tr>
+                    <td>Key Size</td>
+                    <td>128 bits</td>
+                    <td>192 bits</td>
+                    <td>256 bits</td>
+                </tr>
+                <tr>
+                    <td>Block Size</td>
+                    <td>128 bits</td>
+                    <td>128 bits</td>
+                    <td>128 bits</td>
+                </tr>
+                <tr>
+                    <td>Rounds</td>
+                    <td>10</td>
+                    <td>12</td>
+                    <td>14</td>
+                </tr>
+                <tr>
+                    <td>Key Words</td>
+                    <td>4</td>
+                    <td>6</td>
+                    <td>8</td>
+                </tr>
+                <tr>
+                    <td>Round Keys</td>
+                    <td>11 (44 words)</td>
+                    <td>13 (52 words)</td>
+                    <td>15 (60 words)</td>
+                </tr>
+            </table>
+        </div>
+
+        <div style="margin-top: 50px; text-align: center; padding: 20px; border-top: 2px solid rgba(255, 255, 255, 0.2);">
+            <p style="color: #7dd3fc; font-size: 18px;">🔐 AES Encryption Complete Guide</p>
+            <p style="font-size: 14px; margin-top: 10px; color: #a5f3fc;">Interactive educational visualization of the Advanced Encryption Standard</p>
+        </div>
+    </div>
+
+    <script>
+        function showSection(sectionId) {
+            const sections = document.querySelectorAll('.section');
+            sections.forEach(section => section.classList.remove('active'));
+            
+            const buttons = document.querySelectorAll('.nav-buttons button');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(sectionId).classList.add('active');
+            document.getElementById('btn-' + sectionId).classList.add('active');
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
